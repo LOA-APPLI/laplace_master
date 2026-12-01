@@ -15,6 +15,8 @@ from dummy_shot_server import SHOT_SUB_ADDRESS
 from target_function import target_function
 from target_function_noisy import target_function_noisy
 
+
+
 target = target_function  # target function to use
 
 port_camera_2 = 5558
@@ -29,6 +31,7 @@ CAMERA_ADDRESS_2 = f"tcp://{my_ip}:{port_camera_2}"
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
+
     cam = DummyCamera(
         id=2,
         port=port_camera_2,

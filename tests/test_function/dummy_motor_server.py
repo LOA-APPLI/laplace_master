@@ -5,7 +5,8 @@ import threading
 
 from laplace_server import ServerLHC
 from laplace_server.protocol import DEVICE_MOTOR
-from laplace_server.get_ip import get_ip
+from laplace_server.utils.network_dialog import AdapterSelectDialog
+
 from PyQt6.QtWidgets import (
     QApplication, QWidget, QVBoxLayout,
     QLabel, QLineEdit, QDoubleSpinBox,
@@ -14,7 +15,8 @@ from PyQt6.QtWidgets import (
 import zmq
 
 # project
-from dummy_shot_server import SHOT_SUB_ADDRESS
+from dummy_shot_server import SHOT_PUB_PORT
+
 
 
 port_motor_1 = 5555
@@ -23,8 +25,8 @@ name_list_motor_1 = [
     "GasJetLongitudinal", 
     "GasJetTransverse",
 ]
-my_ip = get_ip(name="Source Motor 1")
-MOTOR_ADDRESS_1 = f"tcp://{my_ip}:{port_motor_1}"
+
+MOTOR_PORT_1 = 5555
 
 
 class DummyMotor:
@@ -102,7 +104,9 @@ class DummyMotorWindow(QWidget):
         super().__init__()
         self.id = id
         self.port = port
-        self.ip = get_ip(name=f"Dummy Motor {id}")
+        adapter = AdapterSelectDialog.get_adapter()
+        self.ip = adapter['address']
+        #self.ip = get_ip(name=f"Dummy Motor {id}")
 
         self.motor = DummyMotor(id=id)
 
@@ -128,7 +132,8 @@ class DummyMotorWindow(QWidget):
 
         # sub to shot server
         self.sub = self.ctx.socket(zmq.SUB)
-        self.sub.connect(SHOT_SUB_ADDRESS)
+        #self.sub.connect(SHOT_SUB_ADDRESS)
+        self.sub.connect(f"tcp://{self.ip}:{SHOT_PUB_PORT}")
         self.sub.setsockopt_string(zmq.SUBSCRIBE, "SHOOT")
 
         self.running = True
@@ -146,7 +151,7 @@ class DummyMotorWindow(QWidget):
 
         layout = QVBoxLayout()
 
-        self.sub_address = QLineEdit(SHOT_SUB_ADDRESS)
+        self.sub_address = QLineEdit(f"tcp://{self.ip}:{SHOT_PUB_PORT}")
         self.sub_address.setReadOnly(True)
 
         layout.addWidget(QLabel("SHOT SUB"))
@@ -280,7 +285,7 @@ if __name__ == "__main__":
 
     window = DummyMotorWindow(
         id=1, 
-        port=port_motor_1,
+        port=MOTOR_PORT_1,
         name_list=name_list_motor_1
     )
     window.show()

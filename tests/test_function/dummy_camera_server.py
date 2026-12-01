@@ -9,6 +9,8 @@ from laplace_server.get_ip import get_ip
 from laplace_server.protocol import (
     DEVICE_CAMERA, make_get_request
 )
+from laplace_server.utils.network_dialog import AdapterSelectDialog
+
 from PyQt6.QtWidgets import (
     QApplication, QWidget, QLabel, 
     QVBoxLayout, QLineEdit, QFormLayout,
@@ -17,8 +19,8 @@ from PyQt6.QtCore import pyqtSignal, pyqtSlot
 import zmq
 
 # project
-from dummy_motor_server import MOTOR_ADDRESS_1
-from dummy_shot_server import SHOT_SUB_ADDRESS
+from dummy_motor_server import MOTOR_PORT_1
+from dummy_shot_server import SHOT_PUB_PORT
 from target_function import target_function
 from target_function_noisy import target_function_noisy
 
@@ -30,8 +32,6 @@ plottable_list_camera_1 = [
     "ElectronEnergyMean",
     "ElectronEnergyStd",
 ]
-my_ip = get_ip(name="Source Camera 1")
-CAMERA_ADDRESS_1 = f"tcp://{my_ip}:{port_camera_1}"
 
 
 class DummyCamera(QWidget):
@@ -43,12 +43,12 @@ class DummyCamera(QWidget):
                  id: int, 
                  port: int, 
                  plottable_list: list[str],
-                 motor_address: str,
+                 motor_port: str,
                  target_function: Callable,
                  time_sleep_s=0.5):
         '''
         Create a demon thread to simulate 
-        the camera behavrior.
+        the camera behaviour.
 
         Args:
             id (int):
@@ -68,9 +68,13 @@ class DummyCamera(QWidget):
         self.id = id
         self.name = f"dummy_camera_{id}"
         self.port = port
-        self.ip = get_ip(name=f"Dummy Camera {id}")
+        adapter = AdapterSelectDialog.get_adapter()
+        print(f'Adapter address: {adapter['address']}')
+        self.ip = adapter['address']
+        #self.ip = get_ip(name=f"Dummy Camera {id}")
         self.plottable_list = plottable_list
-        self.motor_address = motor_address
+
+        self.motor_address = f"tcp://{self.ip}:{MOTOR_PORT_1}"
         self.target_function = target_function
         self.time_sleep_s = time_sleep_s
 
@@ -106,7 +110,8 @@ class DummyCamera(QWidget):
         layout = QVBoxLayout()
 
         # Addresses
-        self.sub_address = QLineEdit(SHOT_SUB_ADDRESS)
+        #self.sub_address = QLineEdit(SHOT_SUB_ADDRESS)
+        self.sub_address = QLineEdit(f"tcp://{self.ip}:{SHOT_PUB_PORT}")
         self.sub_address.setReadOnly(True)
 
         self.motor_address_entry = QLineEdit(self.motor_address)
@@ -192,7 +197,8 @@ class DummyCamera(QWidget):
 
         # sub to shot server
         self.sub = self.ctx.socket(zmq.SUB)
-        self.sub.connect(SHOT_SUB_ADDRESS)
+        #self.sub.connect(SHOT_SUB_ADDRESS)
+        self.sub.connect(f"tcp://{self.ip}:{SHOT_PUB_PORT}")
         self.sub.setsockopt_string(zmq.SUBSCRIBE, "SHOOT")
 
 
@@ -307,7 +313,7 @@ if __name__ == "__main__":
         id=1,
         port=port_camera_1,
         plottable_list=plottable_list_camera_1,
-        motor_address=MOTOR_ADDRESS_1,
+        motor_port=MOTOR_PORT_1,
         target_function=target,
         time_sleep_s=0.001,
     )
