@@ -402,16 +402,20 @@ class OptBrain(QObject):
                 inputs[addr] = targets
                 continue
 
-            filtered = []
+            filtered = {}
 
-            for i, t in enumerate(targets):
-                if motor_list[i]["enabled"]:
-                    filtered.append(t)
+            for index, target in targets.items():
+                index = int(index)
+                target = float(target)
+
+                if motor_list[index]["enabled"]:
+                    filtered[index] = target
+
                 else:
-                    position = motor_list[i]["position"]
-                    filtered.append(position)
-                    log.info(f"The motor {i + 1} from {addr} is disabled.\n" 
-                             f"Using the current position: {position}, rather than the suggestion: {t}")
+                    position = float(motor_list[index]["position"])
+                    filtered[index] = position
+                    log.info(f"The motor {index + 1} from {addr} is disabled.\n" 
+                             f"Using the current position: {position}, rather than the suggestion: {target}")
             
             inputs[addr] = filtered
         
@@ -425,11 +429,14 @@ class OptBrain(QObject):
     def on_motor_position_update(self, address: str, positions: dict):
         # update the motor mask
         motor_list = self.motors.get(address)
-
+        raw_positions = positions.get("positions", {})
 
         if motor_list:
-            for i, pos in enumerate(positions.get("positions", [])):
-                motor_list[i]["position"] = pos
+            for index, pos in raw_positions.items():
+                index = int(index)
+
+                if index < len(motor_list):
+                    motor_list[index]["position"] = float(pos)
 
         if not self.waiting or not self.motion_pending:
             return
@@ -449,7 +456,7 @@ class OptBrain(QObject):
 
     def _motors_match_target(self, address, current, target):        
         # current_positions = current.get("shot_positions", [])
-        current_positions = current.get("positions", [])
+        current_positions = current.get("positions", {})
         target_positions = target.get(address)
         
         # motor_shot = current.get("shot_number")
@@ -458,30 +465,42 @@ class OptBrain(QObject):
         
         # motor_shot = current.get("shot_number")
         # self._observe_shot(motor_shot, source="motor")
+        print(f"we are looking at _motors_match_target: current={current}, target={target}")
 
         if target_positions is None:
             return False
 
-        if len(current_positions) < len(target_positions):
+        device_type = self.client_manager.server_devices[address]
+
+        tolerance = {
+            DEVICE_MOTOR: self.tolerance_motors,
+            DEVICE_GAS: self.tolerance_gas,
+        }.get(device_type)
+
+        if tolerance is None:
             return False
 
-        for c, t in zip(current_positions, target_positions):
+        # if len(current_positions) < len(target_positions):
+        #     return False
 
-            if t is None:
-                continue
-            
-            if self.client_manager.server_devices[address] == DEVICE_GAS:
-                device = "Gas"
-                if abs(c - t) > self.tolerance_gas:
-                    return False
-            
-            elif self.client_manager.server_devices[address] == DEVICE_MOTOR:
-                device = "Motor"
-                if abs(c - t) > self.tolerance_motors:
-                    return False
-        
-        log.debug(f"{device} tolerance passed, for address {address}.")
-        
+        for index, target_position in target_positions.items():
+
+            index = int(index)
+            target_position = float(target_position)
+
+            current_position = current_positions.get(str(index))
+
+            if current_position is None:
+                return False
+
+            current_position = float(current_position)
+
+            if abs(current_position - target_position) > tolerance:
+                return False
+
+        log.debug(
+            f"{device_type} tolerance passed for address {address}."
+        )
         return True
 
 
@@ -556,7 +575,11 @@ class OptBrain(QObject):
             self.current_measurements[address] = {}
 
         expected_keys = self.obj_spec[address]  # a list of objective names
-        
+        log.info(
+            f"[SYNC] Diagnostic={address}, "
+            f"expected shot={self.shot_number}, received shot={shot}, "
+            f"expected keys={expected_keys}, received keys={list(values.keys())}"
+        )
         for k in expected_keys:
             if k in values:
                 self.current_measurements[address][k] = values[k]

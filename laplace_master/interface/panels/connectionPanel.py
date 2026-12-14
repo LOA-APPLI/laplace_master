@@ -285,7 +285,7 @@ class ConnectionPanel(QWidget):
 
             for i, widget in enumerate(list_widgets):
                 try:
-                    widget.update_positions(data["positions"][i], data["unit"])
+                    widget.update_positions(data["positions"][str(i)], data["unit"])
                 except Exception as e:
                     log.error(f"Exception occured in ConnectionPanel update_server_data: {e}\n"
                               f"The data was: {data}")

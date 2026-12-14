@@ -346,17 +346,17 @@ class ClientManager(QObject):
             # Build positions payload with explicit indices
             positions = {}
 
-            for position_index, value in enumerate(values):
+            for position_index, value in values.items():
                 # print(f"position_index = {position_index}, value = {value}")
                 if value is None:   # ignore the None values
                     continue
 
-                positions[position_index] = value   # set the positions values
+                positions[int(position_index)] = float(value)   # set the positions values
 
             # if there is no position for this address
             if not positions:
                 continue      # ignore it
-            print(f"positions send = {positions}")
+            log.info(f"Sending positions to {addr}: {positions}")
             client.set(positions)   # send the positions to the server
 
 
