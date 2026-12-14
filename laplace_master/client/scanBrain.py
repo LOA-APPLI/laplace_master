@@ -303,29 +303,36 @@ class ScanBrain(QObject):
         '''
         # Do not proceed if motors are not enabled
         # unless we explicitly ask for an element in the suggestions
+        log.info(f'_next, shot num: {shot_number}')
+        log.info(f'motor control enabled: {self.motor_control_enabled}')
         if not (self.motor_control_enabled or next_in_queue is not None):
+
             return
         
         if shot_number < 0:
             return
 
         if not self.new_shot_available:
+            log.info(f'New shot not available')
             return
 
         # if we are waiting for a measure 
         if self.waiting:
+            log.info(f'Still waiting')
             if self.is_trig_logs:
                 log.debug(f"The method _next was triggered while we were still waiting for a diagnostic (shotnumber {self.shot_number}).\n"
                           f"The shot number {shot_number} is then dropped from master.")
             return         # don't look for the next suggestion
 
         if self.motion_pending:
+            log.info(f'Motion pending')
             if self.is_trig_logs:
                 log.debug(f"The method _next was triggered while we were still moving the motors (shot number {self.shot_number}).\n"
                           f"The shot number {shot_number} is then dropped from master.")
             return
     
-        if not self.suggestions:                        # if there is no suggestion
+        if not self.suggestions:   
+                                 # if there is no suggestion
             log.info("No suggestion available.")        # send the results
             return                                      # get out of the function
 

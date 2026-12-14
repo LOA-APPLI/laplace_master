@@ -411,7 +411,6 @@ class MasterWindow(QMainWindow):
 
     def route_server_data(self, address: str, data: dict):
 
-
         device_type = self.client_manager.server_devices.get(address)
 
         if device_type in AVAILABLE_CONTROLS:
@@ -428,6 +427,8 @@ class MasterWindow(QMainWindow):
 
         elif device_type == DEVICE_CAMERA:
             self.brain.on_measurement(address, data)
+            if data:
+                log.info(f'Data received from Camera at address {address}: {data}')
 
         elif device_type == DEVICE_OPT:
             self.brain.on_opt_data(address, data)
