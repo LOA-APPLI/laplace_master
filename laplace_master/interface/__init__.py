@@ -1,4 +1,4 @@
-from masterWindow import MasterWindow
+from .masterWindow import MasterWindow
 
 __all__ = [
     "MasterWindow",
