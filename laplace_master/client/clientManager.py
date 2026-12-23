@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from PyQt6.QtCore import QObject, pyqtSignal
 from laplace_log import log
-from laplace_server.protocol import DEVICE_OPT, DEVICE_SCAN, DEVICE_MOTOR
+from laplace_server.protocol import DEVICE_OPT, DEVICE_SCAN
 
 from utils.pack_actuator_data import pack_actuator_data
 
@@ -203,7 +203,6 @@ class ClientManager(QObject):
                 motor_names = {address: info.get('name_list')}
                 motor_state = {address: client.get()['payload']['data']}
                 controls.update(pack_actuator_data(motor_names, motor_state))
-                log.debug(f'Controls: {controls}')
         return controls
 
 
@@ -216,7 +215,7 @@ class ClientManager(QObject):
             
             elif info.get('device') == 'CAMERA':
                 camera_name = info.get('name')
-                #camera_data = client.get()['payload']['data']
+        #         #camera_data = client.get()['payload']['data']
                 camera_plottables_list = info.get('plottables_list')
                 diagnostics[address] = {'name': camera_name, 'plottables_list': camera_plottables_list}
         return diagnostics
@@ -393,24 +392,7 @@ class ClientManager(QObject):
         client.scan_update(data=payload)
 
 
-    def send_actuators_positions(self, 
-                              address: str,
-                              payload: dict) -> None:
-        '''Send the current actuator positions
-        to all scan devices
-        
-        Args:
-            address: (str) Server address
-            payload: (dict) Dict formatted as:
-        '''
-        client = self.clients[address]
-        scanners = self.get_all_scanners()
-        for scanner_address, _ in scanners.items():
-            client = self.clients[scanner_address]
-            client.scan_act_position_update(data=payload)
-
-
-            
+           
 
             
 

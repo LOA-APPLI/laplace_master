@@ -266,9 +266,6 @@ class MasterWindow(QMainWindow):
             )
         else: 
 
-            self.globalControlPanel.load_controls_clicked.connect(
-                self.brain.update_controls_and_diagnostics
-            )
 
             self.globalControlPanel.motor_control_changed.connect(
                 self.brain.set_motor_control
@@ -414,7 +411,6 @@ class MasterWindow(QMainWindow):
 
     def route_server_data(self, address: str, data: dict):
 
-
         device_type = self.client_manager.server_devices.get(address)
 
         if device_type in AVAILABLE_CONTROLS:
@@ -424,13 +420,15 @@ class MasterWindow(QMainWindow):
             try:
                 self.brain.on_motor_position_update(address, data)  # and brain measurement
             except Exception as e:
-                log.error(f"Error: while processing motor position update.\n{e}")
+                log.error(f"Error: .\n{e}")
 
         elif device_type == DEVICE_SHOT:
             self.laser_panel.set_shot_value(address, data)
 
         elif device_type == DEVICE_CAMERA:
             self.brain.on_measurement(address, data)
+            if data:
+                log.info(f'Data received from Camera at address {address}: {data}')
 
         elif device_type == DEVICE_OPT:
             self.brain.on_opt_data(address, data)

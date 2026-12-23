@@ -48,7 +48,7 @@ class DummyCamera(QWidget):
                  time_sleep_s=0.5):
         '''
         Create a demon thread to simulate 
-        the camera behavrior.
+        the camera behaviour.
 
         Args:
             id (int):
@@ -192,7 +192,8 @@ class DummyCamera(QWidget):
 
         # sub to shot server
         self.sub = self.ctx.socket(zmq.SUB)
-        self.sub.connect(SHOT_SUB_ADDRESS)
+        #self.sub.connect(SHOT_SUB_ADDRESS)
+        self.sub.connect(f"tcp://{self.ip}:{SHOT_PUB_PORT}")
         self.sub.setsockopt_string(zmq.SUBSCRIBE, "SHOOT")
 
 
@@ -248,6 +249,7 @@ class DummyCamera(QWidget):
             "shot_number": shot,
             "motor": motor_positions,
             "time": time.strftime("%H:%M:%S"),
+            "name":self.name
         }
 
         for name, value in zip(objective_names, values):
@@ -276,6 +278,7 @@ class DummyCamera(QWidget):
                 self.server.set_data(data)             # set the values in the LHC server
 
                 # Send the measurement to the GUI thread safely.
+                print(f'Measurement ready with data: {data}')
                 self.measurement_ready.emit(data)
 
                 print("Camera triggered:", completed_shot)
