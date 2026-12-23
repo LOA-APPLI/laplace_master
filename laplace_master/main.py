@@ -18,7 +18,7 @@ from interface import MasterWindow
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
-    window = MasterWindow(flag="optimizer") # initialize the window
+    window = MasterWindow(flag="scan") # initialize the window
     window.show()           # run the main loop
 
     log.info("Window opened.")

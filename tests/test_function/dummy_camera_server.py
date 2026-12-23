@@ -192,8 +192,9 @@ class DummyCamera(QWidget):
 
         # sub to shot server
         self.sub = self.ctx.socket(zmq.SUB)
-        #self.sub.connect(SHOT_SUB_ADDRESS)
-        self.sub.connect(f"tcp://{self.ip}:{SHOT_PUB_PORT}")
+        self.sub.connect(SHOT_SUB_ADDRESS)
+        # self.sub.connect(f"tcp://{self.ip}:{SHOT_PUB_PORT}")
+        
         self.sub.setsockopt_string(zmq.SUBSCRIBE, "SHOOT")
 
 

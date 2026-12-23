@@ -105,7 +105,7 @@ class DummyMotorWindow(QWidget):
         self.ip = get_ip(name=f"Dummy Motor {id}")
 
         self.motor = DummyMotor(id=id)
-
+        print(f'Motor address: {f"tcp://{self.ip}:{self.port}"}')
         self.server = ServerLHC(
             address=f"tcp://{self.ip}:{self.port}",
             freedom=len(name_list),
@@ -128,10 +128,11 @@ class DummyMotorWindow(QWidget):
 
         # sub to shot server
         self.sub = self.ctx.socket(zmq.SUB)
-        #self.sub.connect(SHOT_SUB_ADDRESS)
+        print(f'Sub address: {SHOT_SUB_ADDRESS}')
+        self.sub.connect(SHOT_SUB_ADDRESS)
         #self.sub.connect(f"tcp://{self.ip}:{SHOT_PUB_PORT}")
         
-        self.sub.connect(f"tcp://{self.ip}:{self.shot_pub_port}")
+        #self.sub.connect(f"tcp://{self.ip}:{self.shot_pub_port}")
         self.sub.setsockopt_string(zmq.SUBSCRIBE, "SHOOT")
 
         self.running = True
@@ -149,7 +150,9 @@ class DummyMotorWindow(QWidget):
 
         layout = QVBoxLayout()
 
-        self.sub_address = QLineEdit(f"tcp://{self.ip}:{self.shot_pub_port}")
+        #self.sub_address = QLineEdit(f"tcp://{self.ip}:{self.shot_pub_port}")
+        self.sub_address = QLineEdit(SHOT_SUB_ADDRESS)
+        
         self.sub_address.setReadOnly(True)
 
         layout.addWidget(QLabel("SHOT SUB"))

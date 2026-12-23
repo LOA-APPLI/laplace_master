@@ -17,7 +17,7 @@ my_ip = get_ip(name="Shot Server")
 PUB_PORT = 6009
 LHC_ADDRESS = "tcp://*:7892"
 SHOT_SUB_ADDRESS = f"tcp://{my_ip}:6009"
-
+SHOT_PUB_PORT = 6009
 
 class DummyShot(QWidget):
     def __init__(self):
