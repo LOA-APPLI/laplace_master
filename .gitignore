@@ -315,3 +315,4 @@ tests/.vscode/*
 # Ignore all local history of files
 .history
 .ionide
+*.ini

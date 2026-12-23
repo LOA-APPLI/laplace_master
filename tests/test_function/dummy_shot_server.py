@@ -8,20 +8,15 @@ from PyQt6.QtWidgets import (
     QSpinBox, QVBoxLayout, QHBoxLayout, QLineEdit
 )
 
-from laplace_server import ServerLHC
+from laplace_server.server_lhc import ServerLHC
 from laplace_server.get_ip import get_ip
 from laplace_server.protocol import DEVICE_SHOT
 from laplace_server.utils.network_dialog import AdapterSelectDialog
 
-# try:
-#     from ...laplace_master.utils.network_dialog import AdapterSelectDialog
-# except:
-#     pass
-
 my_ip = get_ip(name="Shot Server")
-SHOT_PUB_PORT = 6009
-# LHC_ADDRESS = f"tcp://{my_ip}:7892"
-# SHOT_SUB_ADDRESS = f"tcp://{my_ip}:6009"
+PUB_PORT = 6009
+LHC_ADDRESS = "tcp://*:7892"
+SHOT_SUB_ADDRESS = f"tcp://{my_ip}:6009"
 
 
 class DummyShot(QWidget):

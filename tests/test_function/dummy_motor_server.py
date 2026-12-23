@@ -5,8 +5,7 @@ import threading
 
 from laplace_server import ServerLHC
 from laplace_server.protocol import DEVICE_MOTOR
-from laplace_server.utils.network_dialog import AdapterSelectDialog
-
+from laplace_server.get_ip import get_ip
 from PyQt6.QtWidgets import (
     QApplication, QWidget, QVBoxLayout,
     QLabel, QLineEdit, QDoubleSpinBox,
@@ -15,8 +14,7 @@ from PyQt6.QtWidgets import (
 import zmq
 
 # project
-from dummy_shot_server import SHOT_PUB_PORT
-
+from dummy_shot_server import SHOT_SUB_ADDRESS
 
 
 port_motor_1 = 5555
@@ -25,8 +23,8 @@ name_list_motor_1 = [
     "GasJetLongitudinal", 
     "GasJetTransverse",
 ]
-
-MOTOR_PORT_1 = 5555
+my_ip = get_ip(name="Source Motor 1")
+MOTOR_ADDRESS_1 = f"tcp://{my_ip}:{port_motor_1}"
 
 
 class DummyMotor:
@@ -104,10 +102,7 @@ class DummyMotorWindow(QWidget):
         super().__init__()
         self.id = id
         self.port = port
-        adapter = AdapterSelectDialog.get_adapter()
-        self.ip = adapter['address']
-        self.shot_pub_port = '5009'
-        #self.ip = get_ip(name=f"Dummy Motor {id}")
+        self.ip = get_ip(name=f"Dummy Motor {id}")
 
         self.motor = DummyMotor(id=id)
 
@@ -288,7 +283,7 @@ if __name__ == "__main__":
 
     window = DummyMotorWindow(
         id=1, 
-        port=MOTOR_PORT_1,
+        port=port_motor_1,
         name_list=name_list_motor_1
     )
     window.show()

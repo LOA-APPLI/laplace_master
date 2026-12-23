@@ -342,8 +342,21 @@ class ClientManager(QObject):
             if not client or not client.connected:  # if the client does not exist or is not connected
                 continue                            # ignore it
 
-            print(f"positions sent = {values}")
-            client.set(values)   # send the positions to the server
+            # Build positions payload with explicit indices
+            positions = {}
+
+            for position_index, value in values.items():
+                # print(f"position_index = {position_index}, value = {value}")
+                if value is None:   # ignore the None values
+                    continue
+
+                positions[int(position_index)] = float(value)   # set the positions values
+
+            # if there is no position for this address
+            if not positions:
+                continue      # ignore it
+            log.info(f"Sending positions to {addr}: {positions}")
+            client.set(positions)   # send the positions to the server
 
 
     def send_opt(self, 
